@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>重明天启 · 数字能量</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600&family=Noto+Serif+SC:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg-overlay: rgba(255, 255, 255, 0.75);
+            --text-primary: #1a1a1a;
+            --text-secondary: #666666;
+            --text-muted: #999999;
+            --accent: #8B7355;
+            --accent-light: #A69076;
+            --border: rgba(139, 115, 85, 0.2);
+            --card-bg: rgba(255, 255, 255, 0.6);
+            --radius: 16px;
+            --radius-sm: 8px;
+        }
+
+        html { font-size: 16px; -webkit-font-smoothing: antialiased; }
+
+        body {
+            font-family: 'Noto Sans SC', -apple-system, sans-serif;
+            font-weight: 300;
+            background: transparent;
+            color: var(--text-primary);
+            min-height: 100dvh;
+        }
+
+        /* Background */
+        .bg-image {
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            background-image: url('bg_reference.png');
+            background-size: cover;
+            background-position: center;
+        }
+
+        .bg-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background: var(--bg-overlay);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+        }
+
+        /* Page */
+        .page { display: none; min-height: 100dvh; }
+        .page.active { display: flex; }
+
+        /* Intro Page */
+        #intro {
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .intro-content {
+            width: 100%;
+            max-width: 400px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        /* Avatar */
+        .avatar-container {
+            position: relative;
+            width: 120px;
+            height: 120px;
+        }
+
+        .avatar {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--border);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+
+        .avatar-ring {
+            position: absolute;
+            inset: -8px;
+            border: 1px solid var(--accent);
+            border-radius: 50%;
+            opacity: 0.3;
+        }
+
+        /* Title */
+        .title-group { text-align: center; }
+
+        .title {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 2rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            letter-spacing: 0.15em;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            letter-spacing: 0.1em;
+        }
+
+        /* Wisdom Card */
+        .wisdom-card {
+            width: 100%;
+            padding: 1.5rem;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            backdrop-filter: blur(10px);
+            text-align: center;
+        }
+
+        .wisdom-text {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 1rem;
+            color: var(--text-secondary);
+            line-height: 1.8;
+        }
+
+        /* Form */
+        .input-section {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .input-row { display: flex; justify-content: center; }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .input-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        /* Gender Toggle */
+        .toggle-buttons { display: flex; gap: 1rem; }
+
+        .toggle-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            background: transparent;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+        }
+
+        .toggle-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .toggle-btn.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: white;
+        }
+
+        /* Date Inputs */
+        .date-inputs {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .date-input {
+            width: 60px;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: rgba(255,255,255,0.8);
+            font-family: inherit;
+            font-size: 1rem;
+            text-align: center;
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+
+        .date-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: white;
+        }
+
+        .date-dot { color: var(--text-muted); }
+
+        /* Buttons */
+        .start-btn, .report-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            width: 100%;
+            padding: 1rem;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-family: inherit;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .start-btn {
+            background: var(--accent);
+            color: white;
+            margin-top: 1rem;
+        }
+
+        .start-btn:hover:not(:disabled) {
+            background: var(--accent-light);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(139, 115, 85, 0.25);
+        }
+
+        .start-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .report-btn {
+            background: transparent;
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            margin-top: 0.75rem;
+        }
+
+        .report-btn:hover:not(:disabled) {
+            background: rgba(139, 115, 85, 0.1);
+        }
+
+        .report-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .btn-arrow {
+            width: 18px;
+            height: 18px;
+            transition: transform 0.3s ease;
+        }
+
+        .start-btn:hover .btn-arrow {
+            transform: translateX(4px);
+        }
+
+        /* Chat Page */
+        #chat {
+            flex-direction: column;
+            min-height: 100dvh;
+        }
+
+        .chat-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            background: rgba(255,255,255,0.8);
+            backdrop-filter: blur(10px);
+        }
+
+        .back-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-family: inherit;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        .back-btn:hover { color: var(--accent); }
+        .back-btn svg { width: 20px; height: 20px; }
+
+        .chat-title {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .header-spacer { width: 80px; }
+
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            max-width: 680px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 1.5rem;
+            overflow-y: auto;
+        }
+
+        .chat-messages {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        /* Messages */
+        .message {
+            display: flex;
+            gap: 1rem;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.user-message { flex-direction: row-reverse; }
+
+        .message-avatar { flex-shrink: 0; }
+
+        .message-avatar img {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1px solid var(--border);
+        }
+
+        .typing {
+            display: none;
+            position: absolute;
+            bottom: -4px;
+            right: -4px;
+            background: white;
+            padding: 4px 10px;
+            border-radius: 12px;
+            gap: 4px;
+        }
+
+        .typing.show { display: flex; }
+
+        .typing span {
+            width: 4px;
+            height: 4px;
+            background: var(--accent);
+            border-radius: 50%;
+            animation: bounce 1.4s infinite ease-in-out;
+        }
+
+        .typing span:nth-child(1) { animation-delay: 0s; }
+        .typing span:nth-child(2) { animation-delay: 0.2s; }
+        .typing span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0.8); opacity: 0.4; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+
+        .message-bubble {
+            max-width: 75%;
+            padding: 1rem 1.25rem;
+            border-radius: var(--radius);
+            line-height: 1.7;
+        }
+
+        .message.grandma-message .message-bubble {
+            background: rgba(255,255,255,0.9);
+            border: 1px solid var(--border);
+        }
+
+        .message-bubble p {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .message-bubble p:last-child { margin-bottom: 0; }
+
+        .message.user-message .message-bubble {
+            background: var(--accent);
+        }
+
+        .message.user-message .message-bubble p {
+            color: white;
+        }
+
+        /* Voice Indicator */
+        .voice-indicator {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+
+        .voice-indicator.show { display: flex; }
+
+        .voice-wave {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            height: 20px;
+        }
+
+        .voice-wave span {
+            width: 3px;
+            background: var(--accent);
+            border-radius: 2px;
+            animation: wave 1s ease-in-out infinite;
+        }
+
+        .voice-wave span:nth-child(1) { height: 8px; animation-delay: 0s; }
+        .voice-wave span:nth-child(2) { height: 16px; animation-delay: 0.1s; }
+        .voice-wave span:nth-child(3) { height: 12px; animation-delay: 0.2s; }
+        .voice-wave span:nth-child(4) { height: 18px; animation-delay: 0.3s; }
+        .voice-wave span:nth-child(5) { height: 10px; animation-delay: 0.4s; }
+
+        @keyframes wave {
+            0%, 100% { transform: scaleY(0.5); }
+            50% { transform: scaleY(1); }
+        }
+
+        .voice-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* Chat Footer */
+        .chat-footer {
+            padding: 1rem 1.5rem;
+            border-top: 1px solid var(--border);
+            background: rgba(255,255,255,0.9);
+        }
+
+        .input-area {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            max-width: 680px;
+            margin: 0 auto;
+            padding: 0.5rem;
+            background: rgba(255,255,255,0.9);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            backdrop-filter: blur(10px);
+        }
+
+        .message-input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            padding: 0.75rem 1rem;
+            font-family: inherit;
+            font-size: 0.95rem;
+            color: var(--text-primary);
+        }
+
+        .message-input:focus { outline: none; }
+
+        .message-input::placeholder { color: var(--text-muted); }
+
+        .send-btn, .voice-input-btn, .voice-output-btn {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-radius: 50%;
+        }
+
+        .send-btn {
+            background: var(--accent);
+            color: white;
+        }
+
+        .send-btn:hover {
+            background: var(--accent-light);
+            transform: scale(1.05);
+        }
+
+        .voice-input-btn:hover, .voice-output-btn:hover {
+            color: var(--accent);
+            background: rgba(139, 115, 85, 0.1);
+        }
+
+        .voice-input-btn.recording {
+            background: #c4827a;
+            color: white;
+        }
+
+        .voice-output-btn.playing {
+            color: var(--accent);
+        }
+
+        .send-btn svg, .voice-input-btn svg, .voice-output-btn svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        /* Report Page */
+        #report {
+            flex-direction: column;
+            min-height: 100dvh;
+        }
+
+        .report-container {
+            max-width: 680px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+            width: 100%;
+        }
+
+        .report-content {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .report-content h2 {
+            font-family: 'Noto Serif SC', serif;
+            text-align: center;
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+        }
+
+        .report-meta {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .report-text {
+            white-space: pre-wrap;
+            line-height: 2;
+            color: var(--text-secondary);
+        }
+
+        .report-loading {
+            text-align: center;
+            padding: 4rem;
+            color: var(--text-muted);
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .title { font-size: 1.75rem; }
+            .date-input { width: 52px; padding: 0.6rem; }
+            .toggle-btn { padding: 0.6rem 1rem; font-size: 0.9rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-image"></div>
+    <div class="bg-overlay"></div>
+
+    <!-- Intro Page -->
+    <section id="intro" class="page active">
+        <div class="intro-content">
+            <div class="avatar-container">
+                <div class="avatar-ring"></div>
+                <img src="grandma.png" alt="重明奶奶" class="avatar">
+            </div>
+
+            <div class="title-group">
+                <h1 class="title">重明天启</h1>
+                <p class="subtitle">数字能量 · 命运解读</p>
+            </div>
+
+            <div class="wisdom-card">
+                <p class="wisdom-text">孩子，你来啦。<br>让奶奶看看你的生日，<br>为你指引前路的方向。</p>
+            </div>
+
+            <div class="input-section">
+                <div class="input-row">
+                    <div class="input-group gender-group">
+                        <label class="input-label">性别</label>
+                        <div class="toggle-buttons">
+                            <button class="toggle-btn" data-value="female">
+                                <span>♀</span>
+                                <span>女</span>
+                            </button>
+                            <button class="toggle-btn" data-value="male">
+                                <span>♂</span>
+                                <span>男</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="input-row">
+                    <div class="input-group date-group">
+                        <label class="input-label">出生日期</label>
+                        <div class="date-inputs">
+                            <input type="text" id="year" class="date-input" placeholder="年" maxlength="4" inputmode="numeric">
+                            <span class="date-dot">/</span>
+                            <input type="text" id="month" class="date-input" placeholder="月" maxlength="2" inputmode="numeric">
+                            <span class="date-dot">/</span>
+                            <input type="text" id="day" class="date-input" placeholder="日" maxlength="2" inputmode="numeric">
+                        </div>
+                    </div>
+                </div>
+
+                <button id="startBtn" class="start-btn" disabled>
+                    <span>开启解读</span>
+                    <svg class="btn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M5 12h14M12 5l7 7-7 7"/>
+                    </svg>
+                </button>
+
+                <button id="reportBtn" class="report-btn" disabled>
+                    <span>查看完整报告</span>
+                    <svg class="btn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Chat Page -->
+    <section id="chat" class="page">
+        <header class="chat-header">
+            <button class="back-btn" id="backBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 12H5M12 19l-7-7 7-7"/>
+                </svg>
+                <span>返回</span>
+            </button>
+            <h2 class="chat-title">重明天启</h2>
+            <div class="header-spacer"></div>
+        </header>
+
+        <div class="chat-container">
+            <div class="chat-messages" id="messages">
+                <div class="message grandma-message">
+                    <div class="message-avatar">
+                        <img src="grandma.png" alt="奶奶">
+                        <div class="typing" id="typing">
+                            <span></span><span></span><span></span>
+                        </div>
+                    </div>
+                    <div class="message-bubble">
+                        <p>孩子，你来啦。</p>
+                        <p>让奶奶看看...</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="voice-indicator" id="voiceIndicator">
+                <div class="voice-wave">
+                    <span></span><span></span><span></span><span></span><span></span>
+                </div>
+                <span class="voice-label">奶奶正在说话</span>
+            </div>
+        </div>
+
+        <footer class="chat-footer">
+            <div class="input-area">
+                <button class="voice-input-btn" id="voiceInputBtn" title="语音输入">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                        <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                        <line x1="12" y1="19" x2="12" y2="23"/>
+                        <line x1="8" y1="23" x2="16" y2="23"/>
+                    </svg>
+                </button>
+                <input type="text" id="messageInput" class="message-input" placeholder="输入你想问奶奶的话..." autocomplete="off">
+                <button class="send-btn" id="sendBtn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>
+                    </svg>
+                </button>
+                <button class="voice-output-btn" id="voiceOutputBtn" title="语音播放">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                    </svg>
+                </button>
+            </div>
+            <audio id="audioPlayer" style="display:none"></audio>
+        </footer>
+    </section>
+
+    <!-- Report Page -->
+    <section id="report" class="page">
+        <header class="chat-header">
+            <button class="back-btn" id="backToChatBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 12H5M12 19l-7-7 7-7"/>
+                </svg>
+                <span>返回</span>
+            </button>
+            <h2 class="chat-title">完整报告</h2>
+            <div class="header-spacer"></div>
+        </header>
+        <div class="report-container" id="reportContent">
+            <div class="report-loading">正在生成报告...</div>
+        </div>
+    </section>
+
+    <script src="scripts/main.js"></script>
+</body>
+</html>

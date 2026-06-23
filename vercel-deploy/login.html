@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>重明天启 - 管理后台</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg: #f5f5f5;
+            --card: #ffffff;
+            --text: #1a1a1a;
+            --text-secondary: #666666;
+            --text-muted: #999999;
+            --accent: #8B7355;
+            --accent-hover: #725F46;
+            --border: #e5e5e5;
+            --radius: 8px;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 400px;
+            padding: 2rem;
+        }
+
+        .login-card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 2.5rem;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .logo h1 {
+            font-size: 1.5rem;
+            color: var(--text);
+            letter-spacing: 0.1em;
+        }
+
+        .logo p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 0.875rem;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: var(--radius);
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .login-btn:hover {
+            background: var(--accent-hover);
+        }
+
+        .login-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .error-msg {
+            color: #d32f2f;
+            font-size: 0.85rem;
+            margin-top: 0.5rem;
+            display: none;
+        }
+
+        .error-msg.show {
+            display: block;
+        }
+
+        /* Dashboard Styles */
+        .dashboard {
+            display: none;
+            width: 100%;
+            max-width: 1200px;
+            padding: 2rem;
+        }
+
+        .dashboard.active {
+            display: block;
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .dashboard-header h1 {
+            font-size: 1.5rem;
+        }
+
+        .logout-btn {
+            padding: 0.5rem 1rem;
+            background: transparent;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            cursor: pointer;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--card);
+            padding: 1.5rem;
+            border-radius: var(--radius);
+            box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+        }
+
+        .stat-card .label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .stat-card .value {
+            font-size: 2rem;
+            font-weight: 600;
+            color: var(--text);
+            margin-top: 0.5rem;
+        }
+
+        .section {
+            background: var(--card);
+            padding: 1.5rem;
+            border-radius: var(--radius);
+            margin-bottom: 1.5rem;
+        }
+
+        .section h2 {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .personality-list {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.75rem;
+        }
+
+        @media (max-width: 768px) {
+            .personality-list {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .personality-item {
+            padding: 0.75rem;
+            background: var(--bg);
+            border-radius: var(--radius);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .personality-item .name {
+            font-size: 0.9rem;
+        }
+
+        .personality-item .count {
+            font-weight: 600;
+            color: var(--accent);
+        }
+
+        .user-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .user-item {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
+            gap: 1rem;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.9rem;
+        }
+
+        .user-item:last-child {
+            border-bottom: none;
+        }
+
+        .user-item .type {
+            font-weight: 500;
+        }
+
+        .chart-bar {
+            height: 24px;
+            background: var(--bg);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 1rem;
+        }
+
+        .chart-bar-fill {
+            height: 100%;
+            background: var(--accent);
+            transition: width 0.3s;
+        }
+    </style>
+</head>
+<body>
+    <!-- 登录页 -->
+    <div class="login-container" id="loginPage">
+        <div class="login-card">
+            <div class="logo">
+                <h1>重明天启</h1>
+                <p>管理后台</p>
+            </div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>管理员账号</label>
+                    <input type="text" id="username" placeholder="请输入账号" required>
+                </div>
+                <div class="form-group">
+                    <label>密码</label>
+                    <input type="password" id="password" placeholder="请输入密码" required>
+                </div>
+                <button type="submit" class="login-btn" id="loginBtn">登录</button>
+                <p class="error-msg" id="errorMsg">账号或密码错误</p>
+            </form>
+        </div>
+    </div>
+
+    <!-- 数据看板 -->
+    <div class="dashboard" id="dashboard">
+        <div class="dashboard-header">
+            <h1>重明天启 - 数据统计</h1>
+            <button class="logout-btn" onclick="logout()">退出登录</button>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="label">总访问量</div>
+                <div class="value" id="totalVisits">-</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">今日访问</div>
+                <div class="value" id="todayVisits">-</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">总用户数</div>
+                <div class="value" id="totalUsers">-</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">热门人格</div>
+                <div class="value" id="topPersonality" style="font-size:1.2rem">-</div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>人格分布</h2>
+            <div class="personality-list" id="personalityList">
+                <!-- 动态生成 -->
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>最近用户</h2>
+            <div class="user-list" id="userList">
+                <!-- 动态生成 -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 默认管理员账号密码
+        const ADMIN_USER = 'admin';
+        const ADMIN_PASS = 'zmqt2024';
+
+        // 检查是否已登录
+        if (localStorage.getItem('adminLoggedIn') === 'true') {
+            showDashboard();
+        }
+
+        // 登录表单提交
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            if (username === ADMIN_USER && password === ADMIN_PASS) {
+                localStorage.setItem('adminLoggedIn', 'true');
+                showDashboard();
+            } else {
+                document.getElementById('errorMsg').classList.add('show');
+            }
+        });
+
+        // 显示数据看板
+        async function showDashboard() {
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('dashboard').classList.add('active');
+            await loadStats();
+        }
+
+        // 退出登录
+        function logout() {
+            localStorage.removeItem('adminLoggedIn');
+            location.reload();
+        }
+
+        // 加载统计数据
+        async function loadStats() {
+            try {
+                // 获取统计数据
+                const statsRes = await fetch('/api/stats');
+                const statsData = await statsRes.json();
+
+                if (statsData.success) {
+                    const overview = statsData.data.overview;
+                    document.getElementById('totalVisits').textContent = overview.totalVisits;
+                    document.getElementById('todayVisits').textContent = overview.todayVisits;
+                    document.getElementById('totalUsers').textContent = overview.totalUsers;
+
+                    // 人格分布
+                    const pList = document.getElementById('personalityList');
+                    pList.innerHTML = statsData.data.personalityDistribution.map(p =>
+                        `<div class="personality-item">
+                            <span class="name">${p.name}</span>
+                            <span class="count">${p.count} (${p.percentage})</span>
+                        </div>`
+                    ).join('');
+
+                    // 最热门人格
+                    const topP = statsData.data.personalityDistribution[0];
+                    document.getElementById('topPersonality').textContent = topP ? topP.name : '-';
+                }
+
+                // 获取用户列表
+                const usersRes = await fetch('/api/stats/users?limit=20');
+                const usersData = await usersRes.json();
+
+                if (usersData.success) {
+                    const uList = document.getElementById('userList');
+                    uList.innerHTML = usersData.data.users.map(u =>
+                        `<div class="user-item">
+                            <span class="type">${u.personalityName || '未知'}</span>
+                            <span>${u.gender || '-'}</span>
+                            <span>${u.birthday || '-'}</span>
+                            <span>${u.visitCount}次</span>
+                            <span>${u.lastVisit ? new Date(u.lastVisit).toLocaleDateString() : '-'}</span>
+                        </div>`
+                    ).join('');
+                }
+            } catch (err) {
+                console.error('加载数据失败:', err);
+            }
+        }
+    </script>
+</body>
+</html>
