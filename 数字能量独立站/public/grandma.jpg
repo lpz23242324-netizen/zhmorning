@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Error>
+  <Code>NoSuchBucket</Code>
+  <Message>The specified bucket does not exist.</Message>
+  <RequestId>6A38EDFA77FF45393920E647</RequestId>
+  <HostId>imghamgu01.oss-cn-hangzhou.aliyuncs.com</HostId>
+  <BucketName>imghamgu01</BucketName>
+  <EC>0015-00000101</EC>
+  <RecommendDoc>https://api.aliyun.com/troubleshoot?q=0015-00000101</RecommendDoc>
+</Error>

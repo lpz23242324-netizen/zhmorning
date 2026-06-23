@@ -1,0 +1,109 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;500;600;700&display=swap');
+
+@layer base {
+  html {
+    font-family: 'Noto Sans SC', sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply antialiased;
+    background: #0d0a15;
+    min-height: 100vh;
+  }
+}
+
+@layer components {
+  .card-glass {
+    @apply relative bg-white/[0.03] backdrop-blur-2xl rounded-3xl;
+    @apply border border-white/[0.08];
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  }
+
+  .card {
+    @apply bg-white/[0.03] backdrop-blur-xl rounded-2xl;
+    @apply border border-white/[0.08];
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  }
+
+  .btn-gold {
+    @apply bg-gradient-to-r from-gold via-gold-light to-gold;
+    @apply text-mystic-900 font-semibold rounded-full;
+    box-shadow: 0 4px 20px rgba(212, 175, 55, 0.4);
+  }
+
+  .input-gold {
+    @apply bg-white/[0.05] border border-white/10 rounded-xl;
+    @apply text-text-primary placeholder:text-text-muted/50;
+    @apply focus:outline-none focus:border-gold/50 focus:bg-white/[0.08];
+  }
+
+  .text-gradient-gold {
+    @apply text-transparent bg-clip-text;
+    background-image: linear-gradient(to right, #D4AF37, #F5E6C8, #D4AF37);
+  }
+}
+
+@layer utilities {
+  .bg-gradient-mystic {
+    background: linear-gradient(135deg, #0d0a15 0%, #1a1025 25%, #2d1f3d 50%, #1a1025 75%, #0d0a15 100%);
+  }
+
+  .bg-gradient-radial {
+    background: radial-gradient(ellipse at center, rgba(212, 175, 55, 0.15) 0%, transparent 70%);
+  }
+
+  .shadow-glow {
+    box-shadow: 0 0 30px rgba(212, 175, 55, 0.4), 0 0 60px rgba(212, 175, 55, 0.15);
+  }
+
+  .shadow-glow-sm {
+    box-shadow: 0 0 15px rgba(212, 175, 55, 0.3);
+  }
+
+  .shadow-glow-lg {
+    box-shadow: 0 0 50px rgba(212, 175, 55, 0.5), 0 0 100px rgba(212, 175, 55, 0.2);
+  }
+}
+
+/* 滚动条 */
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(212, 175, 55, 0.2);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(212, 175, 55, 0.4);
+}
+
+/* 动画 */
+@keyframes spin-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes spin-reverse {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+
+.animate-spin-slow {
+  animation: spin-slow 20s linear infinite;
+}
+
+.animate-reverse-spin {
+  animation: spin-reverse 30s linear infinite;
+}
